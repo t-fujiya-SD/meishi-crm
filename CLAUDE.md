@@ -11,7 +11,7 @@
 AI ツール共通の決まりは、各ツールの全体設定が指す正本（非公開）にある。まだ読んでいなければ、作業の前に読んで従う。レビューの分担・承認・報告の本文はここに写さない。このリポ固有の決まりの方が厳しいときは、そちらに従う。
 
 ## このリポジトリ
-- GitHub `t-fujiya-SD/meishi-crm`。**PUBLIC**（誰でも読める）。アプリ本体は `index.html` 1つだけ（HTML・CSS・JS を1ファイルに同梱。ほかに追跡するのは運用文書 `CLAUDE.md`・`AI_HANDOFF.md` と、回帰テスト `tests/`。外部ライブラリ・ビルド・CI・README・`.gitignore` は無い）。
+- GitHub `t-fujiya-SD/meishi-crm`。**PUBLIC**（誰でも読める）。アプリ本体は `index.html` 1つだけ（HTML・CSS・JS を1ファイルに同梱。ほかに追跡するのは運用文書 `CLAUDE.md`・`AGENTS.md`・`AI_HANDOFF.md` と、回帰テスト `tests/`。外部ライブラリ・ビルド・CI・README・`.gitignore` は無い）。
 - 公開は GitHub Pages（legacy ビルド・`main` の `/`）。**`main` へ push すると約40秒で本番公開**になる。`main` にブランチ保護・ruleset は無い（押せば止まらない）。作業ブランチの push では公開されない（2026-10-20 にこの repo で実測: ブランチを push しても Pages のビルドは増えなかった。Pages の環境も `main`／`gh-pages` だけを許可している）。
 - データはサーバーに無く、利用者のブラウザの `localStorage`（キー `meishi_crm_v1`）に入る。認証は無い。Anthropic の API キーも利用者が自分で設定画面に入力し、同じ場所に保存される。
 - 公開サイトのオリジン（`t-fujiya-sd.github.io`）は、このアカウントの他の公開コンテンツと共有される。`localStorage` はオリジン単位なので、**同一オリジン上の他コンテンツとの分離に注意が必要**。
@@ -19,8 +19,8 @@ AI ツール共通の決まりは、各ツールの全体設定が指す正本�
 - コミット作者は `t-fujiya-SD <t-fujiya-SD@users.noreply.github.com>` のまま。**公開 repo なので実メールを履歴に残さない**。`git config user.email` を確かめる。
 
 ## AI開発フロー
-分業・レビューの分担・再レビューの範囲と周回は、共通ルールの「レビュー」の節に従う（設計の最初の1回と本番に書き込む SQL は ChatGPT、それ以外は Codex のコマンド版）。
-流れ: 設計・受入条件 → Claude Code（受入試験 → 実装・テスト）→ `AI_HANDOFF.md` 更新 → commit → レビュー（GO / FIX）→ ユーザーの指示を待つ。
+分業・レビューの分担・再レビューの範囲と周回は、共通ルールの「レビュー」の節に従う。ただし、下の STOP などこのリポ固有の停止・レビューの条件を優先する。
+流れ: 設計・受入条件 → Claude Code（受入試験 → 実装・テスト）→ `AI_HANDOFF.md` 更新 → commit → 作業ブランチへ push（下の手順）→ レビュー（GO / FIX）→ ユーザーの指示を待つ。
 レビューの結果の意味（一般的な意味。ChatGPT 側の運用と食い違うときはユーザーに確認する）: **GO**＝その範囲で進めてよい／**FIX**＝指摘を直して再レビュー／**HOLD**＝実装・マージを止めて保留。下の「STOP」は、Claude Code が自分で止まる高リスク変更の分類で、レビュー結果ではない。
 
 ### 作業開始時
