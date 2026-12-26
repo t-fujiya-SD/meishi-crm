@@ -7,17 +7,20 @@
 > 「名刺を撮る → OCR → 顧客情報として保存 → リスト化 → 顧客管理につなげる」
 > を引き継いだ**後継・発展先**。名刺管理の新規開発はここで行う。オーナーは旧システムの名刺機能を現在も一部使っていると申告している（未照合）。この repo のアプリが実際に使われているかは未確認（`AI_HANDOFF.md` §2・§8）だが、公開サイトとして稼働し、`main` への push が即反映されるので、壊さない・勝手に作り替えない。
 
+## 共通ルール
+AI ツール共通の決まりは、各ツールの全体設定が指す正本（非公開）にある。まだ読んでいなければ、作業の前に読んで従う。レビューの分担・承認・報告の本文はここに写さない。このリポ固有の決まりの方が厳しいときは、そちらに従う。
+
 ## このリポジトリ
-- GitHub `t-fujiya-SD/meishi-crm`。**PUBLIC**（誰でも読める）。アプリ本体は `index.html` 1つだけ（HTML・CSS・JS を1ファイルに同梱。ほかに追跡するのは運用文書 `CLAUDE.md`・`AI_HANDOFF.md` と、回帰テスト `tests/`。外部ライブラリ・ビルド・CI・README・`.gitignore` は無い）。
+- GitHub `t-fujiya-SD/meishi-crm`。**PUBLIC**（誰でも読める）。アプリ本体は `index.html` 1つだけ（HTML・CSS・JS を1ファイルに同梱。ほかに追跡するのは運用文書 `CLAUDE.md`・`AGENTS.md`・`AI_HANDOFF.md` と、回帰テスト `tests/`。外部ライブラリ・ビルド・CI・README・`.gitignore` は無い）。
 - 公開は GitHub Pages（legacy ビルド・`main` の `/`）。**`main` へ push すると約40秒で本番公開**になる。`main` にブランチ保護・ruleset は無い（押せば止まらない）。作業ブランチの push では公開されない（2026-10-20 にこの repo で実測: ブランチを push しても Pages のビルドは増えなかった。Pages の環境も `main`／`gh-pages` だけを許可している）。
 - データはサーバーに無く、利用者のブラウザの `localStorage`（キー `meishi_crm_v1`）に入る。認証は無い。Anthropic の API キーも利用者が自分で設定画面に入力し、同じ場所に保存される。
 - 公開サイトのオリジン（`t-fujiya-sd.github.io`）は、このアカウントの他の公開コンテンツと共有される。`localStorage` はオリジン単位なので、**同一オリジン上の他コンテンツとの分離に注意が必要**。
 - ローカル起動は、オーナーのローカル設定 `launch.json` の `meishi-crm`（`python3 -m http.server 8147`）。`localhost:8147` は本番とは別オリジン＝別の `localStorage` で、本番のデータには触れない。ただし 8147 は既定で全インターフェースに bind し、作業フォルダ全体を配信する（バックアップや確認用の複製をこのフォルダに置かない）。
 - コミット作者は `t-fujiya-SD <t-fujiya-SD@users.noreply.github.com>` のまま。**公開 repo なので実メールを履歴に残さない**。`git config user.email` を確かめる。
 
-## AI開発フロー（ChatGPT ↔ Claude Code）
-分業: **ChatGPT**＝設計・優先順位・変更範囲・受入条件・リスク判断・独立レビュー ／ **Claude Code**＝repo 調査・実装・テスト・`AI_HANDOFF.md` の更新。
-流れ: ユーザー → ChatGPT（仕様・変更範囲・受入条件）→ Claude Code（repo 調査・実装・テスト）→ `AI_HANDOFF.md` 更新 → commit / push → ChatGPT レビュー（GO / FIX / HOLD）。
+## AI開発フロー
+分業・レビューの分担・再レビューの範囲と周回は、共通ルールの「レビュー」の節に従う。ただし、下の STOP などこのリポ固有の停止・レビューの条件を優先する。
+流れ: 設計・受入条件 → Claude Code（受入試験 → 実装・テスト）→ `AI_HANDOFF.md` 更新 → commit → 作業ブランチへ push（下の手順）→ レビュー（GO / FIX）→ ユーザーの指示を待つ。
 レビューの結果の意味（一般的な意味。ChatGPT 側の運用と食い違うときはユーザーに確認する）: **GO**＝その範囲で進めてよい／**FIX**＝指摘を直して再レビュー／**HOLD**＝実装・マージを止めて保留。下の「STOP」は、Claude Code が自分で止まる高リスク変更の分類で、レビュー結果ではない。
 
 ### 作業開始時
@@ -33,7 +36,7 @@
 6. commit する。**ステージはファイルを名指しする**（`git add -A`・`git add .`・`git commit -a` は使わない。作業フォルダにバックアップ JSON・CSV・確認用の複製が紛れうる）。
 7. 作業ブランチを origin へ push する。**`main` へは push しない**。push した内容は PUBLIC repo で誰でも読める。
 8. `main` へマージしない（GO のあと、オーナーが明示したときだけ例外）。マージすると即本番公開になる。
-9. ChatGPT のレビュー待ちで止める（GO / FIX / HOLD）。
+9. 共通ルールの分担でレビューを受け、GO が出たら止める（GO は承認ではない）。
 
 ### 高リスク変更は STOP（Claude Code 単独で実装しない）
 次のものは、**調査 → 変更案 → リスク → ChatGPT レビュー待ち**で止まる。GO が出た範囲だけ実装する。
